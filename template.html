@@ -190,7 +190,7 @@ const fr=document.getElementById('freshness');
 if(DATA.active){fr.className='chip live';fr.querySelector('span:last-child').textContent='Тривога триває зараз'}
 else if(DATA.stale){fr.className='chip';fr.querySelector('span:last-child').textContent=`Дані лише до ${fmtDT(DATA.last)}`}
 else{fr.className='chip ok';fr.querySelector('span:last-child').textContent=`Актуально на ${fmtDT(DATA.last)}`}
-if(GAPS.length){const g=document.getElementById('gap-note');g.hidden=false;const WHY={lost_end:'канал не написав відбій; тривогу закрито на останньому повідомленні, години за цей проміжок можуть бути занижені'};g.innerHTML='<b>Пропущені відбої</b> (на календарі пунктиром):<br>'+GAPS.map(([a,b,w])=>`${fmtDT(a)} – ${fmtDT(b)}: ${WHY[w]||'немає даних'}`).join('<br>')}
+if(GAPS.length){const g=document.getElementById('gap-note');g.hidden=false;const WHY={nodata:'немає даних: офіційний датасет зупинився, а збір з каналу ще не працював',lost_end:'канал не написав відбій; тривогу закрито на останньому повідомленні, години за цей проміжок можуть бути занижені'};g.innerHTML='<b>Прогалини в даних</b> (на календарі пунктиром):<br>'+GAPS.map(([a,b,w])=>`${fmtDT(a)} – ${fmtDT(b)}: ${WHY[w]||'немає даних'}`).join('<br>')}
 document.title=`Тривоги: ${C.title}`;document.getElementById('ttl').textContent=C.title||'';
 document.getElementById('eyebrow').textContent=(C.region?C.region+' · ':'')+'повітряні тривоги';
 document.getElementById('since-y').textContent=(C.since||'2025').slice(0,4);

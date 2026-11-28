@@ -44,7 +44,26 @@ def load():
     lo = datetime.fromisoformat(SINCE).replace(tzinfo=TZ)
     alerts = [a for a in alerts if ts(a["finished_at"]) > lo]
     lost = [[ts(a), ts(b)] for a, b in d.get("lost_end", []) if ts(b) > lo]
-    return alerts, checked, active, now, lost
+    covered = ts(d["covered_from"]) if d.get("covered_from") else None
+    return alerts, checked, active, now, lost, covered
+
+
+def dataset(covered, lo):
+    """Історія з офіційного датасету до моменту, з якого збирає канал, і проміжок без даних між ними."""
+    p = DATA / "dataset_alerts.json"
+    if not p.exists():
+        return [], []
+    d = json.loads(p.read_text(encoding="utf8"))
+    out = []
+    for s, f in d["alerts"]:
+        s, f = ts(s), ts(f)
+        if covered:
+            f = min(f, covered)
+        if f > s and f > lo:
+            out.append((s, f, None))
+    until = ts(d["until"])
+    gaps = [[until, covered, "nodata"]] if covered and covered - until > timedelta(hours=1) else []
+    return out, gaps
 
 
 def merge(iv):
@@ -113,8 +132,10 @@ def level_stats(alerts):
 
 
 def main():
-    alerts, checked, active, now, lost = load()
+    alerts, checked, active, now, lost, covered = load()
     iv = [(ts(a["started_at"]), ts(a["finished_at"]), worst(a.get("segments") or [])) for a in alerts]
+    ds, ds_gaps = dataset(covered, datetime.fromisoformat(SINCE).replace(tzinfo=TZ))
+    iv += ds
     m = merge([x for x in iv if x[1] > x[0]])
     daily, hod, ev = aggregate(m)
     levels = level_stats(alerts)
@@ -123,7 +144,8 @@ def main():
         "last": checked.astimezone(TZ).strftime("%Y-%m-%dT%H:%M"),
         "updated": now.astimezone(TZ).strftime("%Y-%m-%dT%H:%M"),
         "stale": (now - checked) > timedelta(hours=3),
-        "active": active, "gaps": [[a.astimezone(TZ).strftime("%Y-%m-%dT%H:%M"), b.astimezone(TZ).strftime("%Y-%m-%dT%H:%M"), "lost_end"] for a, b in lost], "levels": levels,
+        "active": active, "gaps": [[a.astimezone(TZ).strftime("%Y-%m-%dT%H:%M"), b.astimezone(TZ).strftime("%Y-%m-%dT%H:%M"), why]
+                 for a, b, why in sorted(ds_gaps + [[a, b, "lost_end"] for a, b in lost])], "levels": levels,
         "cfg": {k: CFG.get(k) for k in ("title", "region", "channel", "channel_title", "since", "repo_url")},
     }
     DOCS.mkdir(exist_ok=True)
