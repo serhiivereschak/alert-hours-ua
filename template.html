@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Години повітряних тривог</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#f3f4f6;--surface:#ffffff;--ink:#15181d;--ink2:#505763;--muted:#848b96;--grid:#e2e5e9;--line:#d5d9df;
+  --accent:#c8372d;--accent-soft:#f7e3e0;--ghost:#b9bec6;
+  --r0:#eceef1;--r1:#f5d6d1;--r2:#eba79c;--r3:#dc7263;--r4:#c8372d;--r5:#8a1f17;
+  --warn-bg:#fff4dc;--warn-ink:#7a5200;--ok-bg:#e3f3e8;--ok-ink:#1d6b3a;--lv-y:#dc9c00;--lv-r:#c62f28;--lv-n:#c3c8cf;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bg:#111317;--surface:#191c21;--ink:#eef0f3;--ink2:#a9b0ba;--muted:#737a85;--grid:#2a2e35;--line:#343942;
+  --accent:#ec5a4d;--accent-soft:#3a201d;--ghost:#4a5059;
+  --r0:#22252b;--r1:#3f2622;--r2:#6e3029;--r3:#a53d32;--r4:#dc5041;--r5:#ff8f80;
+  --warn-bg:#3a2e12;--warn-ink:#f1cf7e;--ok-bg:#16301f;--ok-ink:#8fd6a6;--lv-y:#f0b531;--lv-r:#f0605a;--lv-n:#4a5059;}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#111317;--surface:#191c21;--ink:#eef0f3;--ink2:#a9b0ba;--muted:#737a85;--grid:#2a2e35;--line:#343942;
+  --accent:#ec5a4d;--accent-soft:#3a201d;--ghost:#4a5059;
+  --r0:#22252b;--r1:#3f2622;--r2:#6e3029;--r3:#a53d32;--r4:#dc5041;--r5:#ff8f80;
+  --warn-bg:#3a2e12;--warn-ink:#f1cf7e;--ok-bg:#16301f;--ok-ink:#8fd6a6;--lv-y:#f0b531;--lv-r:#f0605a;--lv-n:#4a5059;}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Onest,system-ui,-apple-system,"Segoe UI",sans-serif;padding-inline:16px;padding-block:28px 48px}
+.wrap{max-width:1120px;margin:0 auto;display:grid;gap:20px}
+h1,h2{font-family:Unbounded,Onest,system-ui,sans-serif;text-wrap:balance;margin:0}
+h1{font-size:clamp(24px,4vw,36px);font-weight:600;letter-spacing:-.01em}
+h2{font-size:16px;font-weight:500}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+header{display:grid;gap:8px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;color:var(--ink2);font-size:14px}
+.chip.ok{background:var(--ok-bg);color:var(--ok-ink)}.chip.live{background:var(--accent-soft);color:var(--accent)}
+.chip{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border-radius:999px;background:var(--warn-bg);color:var(--warn-ink);font-size:13px;font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:4px;align-content:start}
+.kpi .lbl{font-size:13px;color:var(--ink2)}
+.kpi .val{font-family:Unbounded,Onest,sans-serif;font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15}
+.kpi .val small{font-size:15px;font-weight:500;color:var(--ink2);margin-left:4px}
+.kpi .cmp{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.kpi .cmp b{font-weight:600;color:var(--ink2)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:14px;min-width:0}
+.panel-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.panel-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;padding:6px 12px;border:0;background:transparent;color:var(--ink2);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.controls{display:flex;flex-wrap:wrap;gap:8px}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;overflow:visible}
+.tick{fill:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.gridl{stroke:var(--grid);stroke-width:1}
+.base{stroke:var(--line);stroke-width:1}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--surface);padding:7px 10px;border-radius:6px;font-size:13px;line-height:1.35;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-10px;z-index:3;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px}
+.cal{overflow-x:auto}
+.legend{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:12px;border-radius:2px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--muted);font-size:12px;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--grid)}
+td.n,th.n{text-align:right}
+.tbl{overflow-x:auto}
+.up{color:var(--accent);font-weight:500}.down{color:var(--ink2)}
+.bar-in{display:inline-block;height:6px;border-radius:3px;background:var(--accent);vertical-align:middle;margin-left:8px}
+.lv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.lv{display:grid;gap:2px;padding:12px 14px;border-radius:8px;background:var(--bg)}
+.lv .h{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.lv .h i{width:10px;height:10px;border-radius:50%}
+.lv .v{font-family:Unbounded,Onest,sans-serif;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.lv .v small{font-size:14px;font-weight:500;color:var(--ink2);margin-left:4px}
+.lv .s{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lvchip{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink2);margin-right:10px}
+.lvchip i{width:8px;height:8px;border-radius:50%}
+.note{color:var(--ink2);font-size:13.5px;max-width:78ch}
+.note p{margin:0 0 8px}
+.note a{color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){.chart rect.b{transition:opacity .15s}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow" id="eyebrow">повітряні тривоги</div>
+  <h1 id="ttl"></h1>
+  <div class="meta">
+    <span id="freshness" class="chip"><span class="dot"></span><span></span></span>
+    <span id="src-line"></span>
+  </div>
+</header>
+
+<section class="kpis" id="kpis" aria-label="Підсумки року"></section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Години тривог у динаміці</h2>
+      <p id="dyn-sub"></p>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Групування">
+        <button id="g-day" data-g="day" aria-pressed="false">Дні</button>
+        <button id="g-week" data-g="week" aria-pressed="true">Тижні</button>
+        <button id="g-month" data-g="month" aria-pressed="false">Місяці</button>
+      </div>
+      <div class="seg" role="group" aria-label="Період">
+        <button id="p-cur" data-p="cur" aria-pressed="true"><span class="cy">2026</span></button>
+        <button id="p-all" data-p="all" aria-pressed="false">Від <span id="since-y"></span></button>
+      </div>
+    </div>
+  </div>
+  <div class="chart" id="dyn"></div>
+</section>
+
+<section class="panel" id="lv-panel" hidden>
+  <div class="panel-head">
+    <div>
+      <h2>Жовтий і червоний рівні</h2>
+      <p id="lv-sub"></p>
+    </div>
+    <div class="legend"><i style="background:var(--lv-r)"></i> червоний &nbsp;<i style="background:var(--lv-y)"></i> жовтий <span id="lv-leg-n">&nbsp;<i style="background:var(--lv-n)"></i> рівень не вказано</span></div>
+  </div>
+  <div class="lv-stats" id="lv-stats"></div>
+  <div class="chart" id="lv-chart"></div>
+  <p class="note" style="margin:0">Жовтий рівень — дронова загроза: бізнес може працювати, якщо є доступ до укриття. Червоний — ракетна або масована загроза: зупинка роботи й укриття (постанова КМУ №1092). Години рахуються за частинами: якщо тривога почалась жовтою і стала червоною, кожна частина йде у свій рівень.</p>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Календар <span class="cy">2026</span></h2>
+      <p>Кожна клітинка — доба. Колір показує, скільки годин тривало тривог.</p>
+    </div>
+    <div class="legend" id="cal-legend"></div>
+  </div>
+  <div class="cal chart" id="cal"></div>
+</section>
+
+<div class="two">
+  <section class="panel">
+    <div class="panel-head"><div><h2>Коли звучить тривога</h2><p id="hod-sub"></p></div></div>
+    <div class="chart" id="hod"></div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><div><h2>Найдовші тривоги <span class="cy">2026</span></h2><p>Київський час</p></div></div>
+    <div class="tbl"><table id="top"></table></div>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><div><h2>По місяцях: <span class="cy">2026</span> проти <span class="py">2025</span></h2><p id="months-sub"></p></div></div>
+  <div class="tbl"><table id="months"></table></div>
+</section>
+
+<section class="note">
+  <p><b>Що рахується.</b> Час, коли діяла тривога, за повідомленнями каналу про вашу територію. Тривоги, що перекриваються, склеєні, тому години не подвоюються. Якщо тривога переходить через північ, години діляться між двома добами. Якщо канал пропустив відбій, тривога «триватиме» до наступного відбою, такі випадки видно в списку найдовших.</p>
+  <p id="gap-note" hidden></p>
+  <p><b>Джерело й оновлення.</b> Публічний Telegram-канал <a id="ch-link" href="#"></a>. Сторінка перебудовується автоматично; <span id="upd"></span> <span id="repo-wrap" hidden>Код: <a id="repo-link" href="#">GitHub</a>, </span>таблиця по днях: <a href="daily.csv">daily.csv</a>.</p>
+</section>
+</div>
+
+<script>
+/*DATA*/
+(function(){
+const MONTHS=['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'];
+const MONTHS_F=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+const DAY=86400000;
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
+const fd=t=>new Date(t).toISOString().slice(0,10);
+const dm=s=>{const[y,m,d]=s.split('-');return `${+d} ${MONTHS[m-1]}${''}`};
+const fmtH=h=>h>=10?Math.round(h).toLocaleString('uk-UA'):h.toLocaleString('uk-UA',{maximumFractionDigits:1});
+const hm=min=>{const h=Math.floor(min/60),m=min%60;return h?`${h} год ${m} хв`:`${m} хв`};
+const lastDay=DATA.last.slice(0,10);
+const lastT=pd(lastDay);
+const CY=lastDay.slice(0,4),PY=String(CY-1);
+const GAPS=(DATA.gaps||[]);const inGap=k=>GAPS.some(([a,b])=>k>=a.slice(0,10)&&k<=b.slice(0,10));const fullGap=k=>GAPS.some(([a,b])=>k>a.slice(0,10)&&k<b.slice(0,10));
+document.querySelectorAll('.cy').forEach(e=>e.textContent=CY);document.querySelectorAll('.py').forEach(e=>e.textContent=PY);
+
+// continuous daily series
+const C=DATA.cfg||{};
+const days=[];for(let t=pd(C.since||'2025-01-01');t<=lastT;t+=DAY){const k=fd(t);const v=DATA.daily[k]||[0,0];days.push({k,t,h:v[0],n:v[1]})}
+const inYear=(y,upto)=>days.filter(d=>d.k.startsWith(y)&&(!upto||d.k.slice(5)<=upto));
+
+// freshness
+const fmtDT=s=>{const[d,t]=s.split('T');return d.split('-').reverse().join('.')+' '+t};
+const fr=document.getElementById('freshness');
+if(DATA.active){fr.className='chip live';fr.querySelector('span:last-child').textContent='Тривога триває зараз'}
+else if(DATA.stale){fr.className='chip';fr.querySelector('span:last-child').textContent=`Дані лише до ${fmtDT(DATA.last)}`}
+else{fr.className='chip ok';fr.querySelector('span:last-child').textContent=`Актуально на ${fmtDT(DATA.last)}`}
+if(GAPS.length){const g=document.getElementById('gap-note');g.hidden=false;const WHY={lost_end:'канал не написав відбій; тривогу закрито на останньому повідомленні, години за цей проміжок можуть бути занижені'};g.innerHTML='<b>Пропущені відбої</b> (на календарі пунктиром):<br>'+GAPS.map(([a,b,w])=>`${fmtDT(a)} – ${fmtDT(b)}: ${WHY[w]||'немає даних'}`).join('<br>')}
+document.title=`Тривоги: ${C.title}`;document.getElementById('ttl').textContent=C.title||'';
+document.getElementById('eyebrow').textContent=(C.region?C.region+' · ':'')+'повітряні тривоги';
+document.getElementById('since-y').textContent=(C.since||'2025').slice(0,4);
+document.getElementById('src-line').textContent=`Джерело: канал «${C.channel_title||C.channel}»`;
+if(C.repo_url){document.getElementById('repo-link').href=C.repo_url;document.getElementById('repo-wrap').hidden=false}
+{const a=document.getElementById('ch-link');a.href=`https://t.me/${C.channel}`;a.textContent=`«${C.channel_title||C.channel}»`}
+document.getElementById('upd').textContent=`остання перебудова ${fmtDT(DATA.updated)}.`;
+{const lm=+lastDay.slice(5,7),ld2=+lastDay.slice(8),full=ld2===new Date(Date.UTC(+CY,lm,0)).getUTCDate();
+document.getElementById('months-sub').textContent=full?`Кожен місяць ${CY} проти того ж місяця ${PY}`:`${MONTHS_F[lm-1]} ${CY} неповний, порівнюється з тими ж днями ${PY}`}
+
+// KPIs
+const md=lastDay.slice(5);
+// Дні без даних у поточному році виключаємо з обох років, щоб порівняння було чесним.
+const noData=mmdd=>fullGap(CY+'-'+mmdd);
+const cur=inYear(CY).filter(d=>!noData(d.k.slice(5))),prev=inYear(PY,md).filter(d=>!noData(d.k.slice(5)));
+const nGapDays=inYear(CY).length-cur.length;
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const ev26=DATA.events.filter(e=>e[0].startsWith(CY)),ev25=DATA.events.filter(e=>e[0].startsWith(PY)&&e[0].slice(5,10)<=md&&!noData(e[0].slice(5,10)));
+const H26=sum(cur,d=>d.h),H25=sum(prev,d=>d.h);
+const avg26=sum(ev26,e=>e[1])/ev26.length,avg25=sum(ev25,e=>e[1])/ev25.length;
+const long26=ev26.reduce((a,e)=>e[1]>a[1]?e:a,['',0]);
+const alertDays=cur.filter(d=>d.n>0||d.h>0).length;
+const pct=(a,b)=>{const p=(a/b-1)*100;return `${p>0?'+':'−'}${Math.abs(p).toFixed(0)}%`};
+const kpis=[
+ {l:'Годин тривог з 1 січня',v:fmtH(H26),u:'год',c:`<b>${pct(H26,H25)}</b> до тих самих днів ${PY} (${fmtH(H25)} год)`+(nGapDays?`<br>без ${nGapDays} дн., за які немає даних`:'')},
+ {l:'Кількість тривог',v:ev26.length.toLocaleString('uk-UA'),u:'',c:`<b>${pct(ev26.length,ev25.length)}</b> до ${PY} (${ev25.length})`},
+ {l:'Середня тривалість',v:Math.round(avg26),u:'хв',c:`у ${PY} було ${Math.round(avg25)} хв`},
+ {l:'Днів із тривогою',v:alertDays,u:`з ${cur.length}`,c:`найдовша: ${hm(long26[1])}, ${dm(long26[0].slice(0,10))}`}
+];
+document.getElementById('kpis').innerHTML=kpis.map(k=>`<div class="kpi"><div class="lbl">${k.l}</div><div class="val">${k.v}<small>${k.u}</small></div><div class="cmp">${k.c}</div></div>`).join('');
+
+// tooltip helper
+function tipFor(el){const t=document.createElement('div');t.className='tip';t.hidden=true;el.appendChild(t);return t}
+function niceMax(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));for(const m of[1,2,2.5,5,10]){if(m*p>=v)return m*p}}
+const NS='http://www.w3.org/2000/svg';
+const S=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e};
+function roundTop(x,y,w,h,r){r=Math.min(r,w/2,h);if(r<=0)return `M${x},${y+h}V${y}H${x+w}V${y+h}Z`;return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`}
+
+function barChart(el,items,opt){
+  el.innerHTML='';const tip=tipFor(el);
+  const W=Math.max(el.clientWidth,300),H=opt.h||260,m={t:10,r:4,b:26,l:36};
+  const iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const svg=S('svg',{viewBox:`0 0 ${W} ${H}`,height:H,role:'img','aria-label':opt.label},el);
+  const max=niceMax(Math.max(...items.map(i=>i.v)));
+  const nt=4;for(let i=0;i<=nt;i++){const v=max*i/nt,y=m.t+ih-ih*v/max;
+    if(i>0)S('line',{x1:m.l,x2:W-m.r,y1:y,y2:y,class:'gridl'},svg);
+    S('text',{x:m.l-6,y:y+4,'text-anchor':'end',class:'tick'},svg).textContent=Number.isInteger(v)?v:v.toFixed(1)}
+  const bw=iw/items.length,gap=bw>=6?Math.min(2,bw*.2):0;
+  items.forEach((it,i)=>{
+    const x=m.l+i*bw,h=ih*it.v/max,y=m.t+ih-h;
+    if(h>0)S('path',{d:roundTop(x+gap/2,y,Math.max(bw-gap,.8),h,bw>=8?4:bw>=4?1.5:0),fill:it.ghost?'var(--ghost)':'var(--accent)',class:'b'},svg);
+    const hit=S('rect',{x:x,y:m.t,width:bw,height:ih,fill:'transparent'},svg);
+    hit.addEventListener('pointerenter',()=>{tip.innerHTML=opt.tip(it);tip.hidden=false;const r=el.getBoundingClientRect();
+      let cx=(x+bw/2)/W*r.width;cx=Math.max(90,Math.min(r.width-90,cx));tip.style.left=cx+'px';tip.style.top=(Math.min(y,m.t+ih-4)/H*r.height)+'px';hit.setAttribute('fill','var(--grid)');hit.setAttribute('fill-opacity','.5')});
+    hit.addEventListener('pointerleave',()=>{tip.hidden=true;hit.setAttribute('fill','transparent')});
+    if(it.lbl)S('text',{x:x+(opt.lblCenter?bw/2:0),y:H-8,'text-anchor':opt.lblCenter?'middle':'start',class:'tick'},svg).textContent=it.lbl;
+  });
+  S('line',{x1:m.l,x2:W-m.r,y1:m.t+ih,y2:m.t+ih,class:'base'},svg);
+  // re-append paths below hit rects already fine
+}
+
+// dynamics
+const st={g:'week',p:'cur'};
+try{const s=JSON.parse(localStorage.getItem('obukhiv-st')||'{}');if(s.g)st.g=s.g;if(s.p==='cur'||s.p==='all')st.p=s.p}catch(e){}
+function group(){
+  const src=st.p==='cur'?days.filter(d=>d.k>=CY):days;
+  const map=new Map();
+  for(const d of src){let key,start;
+    if(st.g==='day'){key=d.k}
+    else if(st.g==='month'){key=d.k.slice(0,7)}
+    else{const wd=(new Date(d.t).getUTCDay()+6)%7;key=fd(d.t-wd*DAY)}
+    if(!map.has(key))map.set(key,{key,v:0,n:0,d0:d.k,d1:d.k,cnt:0});
+    const g=map.get(key);g.v+=d.h;g.n+=d.n;g.d1=d.k;g.cnt++}
+  return [...map.values()];
+}
+function renderDyn(){
+  const items=group();const el=document.getElementById('dyn');
+  const tot=sum(items,i=>i.v);
+  const names={day:'по днях',week:'по тижнях (пн–нд)',month:'по місяцях'};
+  document.getElementById('dyn-sub').textContent=`${names[st.g]} · разом ${fmtH(tot)} год`;
+  let prevM='';
+  items.forEach((it,i)=>{
+    const m=it.d0.slice(0,7);
+    if(st.g==='month'){it.lbl=MONTHS[+it.key.slice(5)-1]+(st.p==='all'&&(it.key.endsWith('-01'))?' ’'+it.key.slice(2,4):'')}
+    else if(m!==prevM){const mi=+m.slice(5)-1;const every=st.p==='all'?(mi%3===0):true;if(every)it.lbl=MONTHS[mi]+(mi===0&&st.p==='all'?' ’'+m.slice(2,4):'')}
+    prevM=m;
+    it.ghost=false;
+  });
+  const partialFirst=st.g==='week';
+  barChart(el,items,{h:280,lblCenter:st.g==='month',label:'Години тривог',tip:it=>{
+    const per=st.g==='day'?dm(it.d0)+' '+it.d0.slice(0,4):st.g==='month'?MONTHS_F[+it.key.slice(5)-1]+' '+it.key.slice(0,4)+(it.d1===lastDay&&it.d1.slice(8)!=='31'?' (до '+dm(it.d1)+')':''):`${dm(it.d0)} – ${dm(it.d1)} ${it.d1.slice(0,4)}${it.cnt<7?' (неповний)':''}`;
+    const gd=days.filter(d=>d.k>=it.d0&&d.k<=it.d1&&inGap(d.k)).length;
+    return `${per}<br><b>${fmtH(it.v)} год</b> · тривог: ${it.n}`+(gd?`<br>⚠ ${gd} дн. без даних (збій джерела)`:'')}});
+  document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===st.g));
+  document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===st.p));
+}
+document.querySelectorAll('[data-g],[data-p]').forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.g)st.g=b.dataset.g;if(b.dataset.p)st.p=b.dataset.p;
+  try{localStorage.setItem('obukhiv-st',JSON.stringify(st))}catch(e){}
+  renderDyn()}));
+
+// calendar
+const bins=[0,1,3,6,10];const lvl=h=>h<=0?0:h<bins[1]?1:h<bins[2]?2:h<bins[3]?3:h<bins[4]?4:5;
+document.getElementById('cal-legend').innerHTML='0'+[0,1,2,3,4,5].map(i=>`<i style="background:var(--r${i})"></i>`).join('')+' 10+ год'+(GAPS.length?' &nbsp;<i style="border:1px dashed var(--muted)"></i> немає даних':'');
+function renderCal(){
+  const el=document.getElementById('cal');el.innerHTML='';const tip=tipFor(el);
+  const start=pd(CY+'-01-01'),wd0=(new Date(start).getUTCDay()+6)%7;
+  const end=pd(CY+'-12-31');const weeks=Math.ceil((wd0+(end-start)/DAY+1)/7);
+  const c=Math.max(11,Math.min(18,Math.floor((el.clientWidth-30)/weeks)-2)),g=2,L=26,T=18;
+  const W=L+weeks*(c+g),H=T+7*(c+g);
+  const svg=S('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,style:`width:${W}px`,role:'img','aria-label':'Календар годин тривог '+CY},el);
+  ['пн','','ср','','пт','','нд'].forEach((d,i)=>d&&(S('text',{x:0,y:T+i*(c+g)+c-2,class:'tick'},svg).textContent=d));
+  for(let t=start;t<=end;t+=DAY){
+    const k=fd(t),idx=wd0+(t-start)/DAY,col=Math.floor(idx/7),row=idx%7;
+    const x=L+col*(c+g),y=T+row*(c+g);
+    if(k.slice(8)==='01')S('text',{x,y:11,class:'tick'},svg).textContent=MONTHS[+k.slice(5,7)-1];
+    const future=t>lastT;const v=DATA.daily[k]||[0,0];const gap=fullGap(k),part=!gap&&inGap(k);
+    const r=S('rect',{x:x+.5,y:y+.5,width:c-1,height:c-1,rx:2,fill:future||gap?'transparent':`var(--r${lvl(v[0])})`,stroke:future?'var(--grid)':gap?'var(--muted)':'none','stroke-dasharray':gap?'2 2':'none'},svg);
+    if(future)continue;
+    r.addEventListener('pointerenter',()=>{tip.innerHTML=`${dm(k)}<br>`+(gap?'<b>немає даних</b> · збій джерела':`<b>${fmtH(v[0])} год</b> · тривог: ${v[1]}`+(part?'<br>⚠ частину доби даних немає':''));tip.hidden=false;
+      tip.style.left=Math.max(80,x+c/2-el.scrollLeft)+'px';tip.style.top=y+'px';r.setAttribute('stroke','var(--ink)')});
+    r.addEventListener('pointerleave',()=>{tip.hidden=true;r.setAttribute('stroke',gap?'var(--muted)':'none')});
+  }
+}
+
+// hour of day
+function renderHod(){
+  const h=(DATA.hod[CY]||Array(24).fill(0)),tot=sum(h,x=>x);
+  const night=sum(h.slice(0,6),x=>x)+h[22]+h[23];
+  document.getElementById('hod-sub').textContent=`Години тривог ${CY} за годиною доби. Вночі (22:00–06:00) — ${Math.round(night/(tot||1)*100)}% усього часу.`;
+  barChart(document.getElementById('hod'),h.map((v,i)=>({v,lbl:i%3===0?String(i).padStart(2,'0'):'',i})),{h:230,lblCenter:true,label:'Години тривог за годиною доби',
+    tip:it=>`${String(it.i).padStart(2,'0')}:00–${String(it.i+1).padStart(2,'0')}:00<br><b>${fmtH(it.v)} год</b> · ${(it.v/tot*100).toFixed(1)}%`});
+}
+
+// top table
+const top=[...ev26].sort((a,b)=>b[1]-a[1]).slice(0,10);const tmax=top.length?top[0][1]:1;
+document.getElementById('top').innerHTML='<tr><th>Початок</th><th class="n">Тривалість</th></tr>'+top.map(e=>`<tr><td>${dm(e[0].slice(0,10))}, ${e[0].slice(11)}</td><td class="n">${e[2]?`<span class="lvchip"><i style="background:var(--lv-${e[2]==='red'?'r':'y'})"></i>${e[2]==='red'?'червоний':'жовтий'}</span>`:''}${hm(e[1])}<span class="bar-in" style="width:${Math.round(e[1]/tmax*70)}px"></span></td></tr>`).join('');
+
+// months table
+(function(){
+  const rows=[];const lm=+lastDay.slice(5,7);
+  for(let mi=1;mi<=lm;mi++){const mm=String(mi).padStart(2,'0');
+    const a=days.filter(d=>d.k.startsWith(CY+'-'+mm)),b=days.filter(d=>d.k.startsWith(PY+'-'+mm)&&(mi<lm||d.k.slice(8)<=lastDay.slice(8))&&!noData(d.k.slice(5)));
+    rows.push({m:MONTHS_F[mi-1]+(mi===lm?` (1–${+lastDay.slice(8)})`:''),h26:sum(a,d=>d.h),n26:sum(a,d=>d.n),h25:sum(b,d=>d.h),n25:sum(b,d=>d.n)})}
+  const hmax=Math.max(...rows.map(r=>r.h26));
+  document.getElementById('months').innerHTML=`<tr><th>Місяць</th><th class="n">Год ${CY}</th><th class="n">Тривог ${CY}</th><th class="n">Год ${PY}</th><th class="n">Зміна</th></tr>`+
+   rows.map(r=>{const p=(r.h26/r.h25-1)*100;return `<tr><td>${r.m}</td><td class="n">${fmtH(r.h26)}<span class="bar-in" style="width:${Math.round(r.h26/hmax*60)}px"></span></td><td class="n">${r.n26}</td><td class="n">${fmtH(r.h25)}</td><td class="n ${p>0?'up':'down'}">${p>0?'+':'−'}${Math.abs(p).toFixed(0)}%</td></tr>`}).join('')+
+   `<tr><td><b>Разом</b></td><td class="n"><b>${fmtH(H26)}</b></td><td class="n"><b>${ev26.length}</b></td><td class="n"><b>${fmtH(H25)}</b></td><td class="n"><b>${pct(H26,H25)}</b></td></tr>`;
+})();
+
+
+// levels
+function renderLevels(){
+  const L=DATA.levels;const P=document.getElementById('lv-panel');
+  if(!L||!Object.keys(L.daily).length){P.hidden=true;return}
+  P.hidden=false;
+  const ds=[];for(let t=pd(L.from);t<=lastT;t+=DAY){const k=fd(t);const v=L.daily[k]||[0,0,0,0,0];ds.push({k,y:v[0],r:v[1],n:v[2],cy:v[3],cr:v[4]})}
+  const Y=sum(ds,d=>d.y),R=sum(ds,d=>d.r),N=sum(ds,d=>d.n),T=Y+R+N||1,CY_=sum(ds,d=>d.cy),CR=sum(ds,d=>d.cr);
+  document.getElementById('lv-sub').textContent=`З ${dm(L.from)} ${L.from.slice(0,4)}, відколи канал повідомляє рівень · разом ${fmtH(T)} год`;
+  const blk=(c,name,h,n)=>`<div class="lv"><div class="h"><i style="background:var(${c})"></i>${name}</div><div class="v">${fmtH(h)}<small>год</small></div><div class="s">${Math.round(h/T*100)}% часу${n!=null?` · тривог: ${n}`:''}</div></div>`;
+  document.getElementById('lv-leg-n').hidden=!(N>0.05);
+  document.getElementById('lv-stats').innerHTML=blk('--lv-r','Червоний рівень',R,CR)+blk('--lv-y','Жовтий рівень',Y,CY_)+(N>0.05?blk('--lv-n','Рівень не вказано',N,null):'');
+  const el=document.getElementById('lv-chart');el.innerHTML='';const tip=tipFor(el);
+  const W=Math.max(el.clientWidth,300),H=220,m={t:10,r:4,b:26,l:36},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const svg=S('svg',{viewBox:`0 0 ${W} ${H}`,height:H,role:'img','aria-label':'Години тривог за рівнями по днях'},el);
+  const max=niceMax(Math.max(...ds.map(d=>d.y+d.r+d.n)));
+  for(let i=0;i<=4;i++){const v=max*i/4,y=m.t+ih-ih*v/max;if(i)S('line',{x1:m.l,x2:W-m.r,y1:y,y2:y,class:'gridl'},svg);S('text',{x:m.l-6,y:y+4,'text-anchor':'end',class:'tick'},svg).textContent=Number.isInteger(v)?v:v.toFixed(1)}
+  const bw=iw/ds.length,gap=bw>=6?2:0;
+  ds.forEach((d,i)=>{
+    const x=m.l+i*bw;let y=m.t+ih;
+    [['r','--lv-r'],['y','--lv-y'],['n','--lv-n']].forEach(([k,c])=>{const h=ih*d[k]/max;if(h>0.3){S('rect',{x:x+gap/2,y:y-h,width:Math.max(bw-gap,.8),height:h,fill:`var(${c})`},svg);y-=h}});
+    const hit=S('rect',{x,y:m.t,width:bw,height:ih,fill:'transparent'},svg);
+    hit.addEventListener('pointerenter',()=>{tip.innerHTML=`${dm(d.k)}<br><b>${fmtH(d.y+d.r+d.n)} год</b>`+(d.r?`<br>червоний: ${fmtH(d.r)} год`:'')+(d.y?`<br>жовтий: ${fmtH(d.y)} год`:'')+(d.n>0.05?`<br>без рівня: ${fmtH(d.n)} год`:'');tip.hidden=false;const rr=el.getBoundingClientRect();let cx=(x+bw/2)/W*rr.width;cx=Math.max(80,Math.min(rr.width-80,cx));tip.style.left=cx+'px';tip.style.top=(y/H*rr.height)+'px';hit.setAttribute('fill','var(--grid)');hit.setAttribute('fill-opacity','.5')});
+    hit.addEventListener('pointerleave',()=>{tip.hidden=true;hit.setAttribute('fill','transparent')});
+    if(i===0||d.k.slice(8)==='01'||(i%7===0&&ds.length<=45)){S('text',{x,y:H-8,class:'tick'},svg).textContent=dm(d.k)}
+  });
+  S('line',{x1:m.l,x2:W-m.r,y1:m.t+ih,y2:m.t+ih,class:'base'},svg);
+}
+function all(){renderDyn();renderLevels();renderCal();renderHod()}
+all();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(all,150)});
+})();
+</script>

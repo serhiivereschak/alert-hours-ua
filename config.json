@@ -1,0 +1,17 @@
+{
+  "channel": "airalarmobukhiv",
+  "channel_title": "Повітряна тривога Обухівська ТГ",
+  "title": "Обухівський район",
+  "region": "Київська область",
+  "since": "2025-01-01",
+  "timezone": "Europe/Kyiv",
+  "skip_hromada_only": true,
+  "start_words": [
+    "тривог"
+  ],
+  "end_words": [
+    "відбій"
+  ],
+  "repo_url": "https://github.com/serhiivereschak/alert-hours-ua",
+  "lost_end_hours": 3
+}
